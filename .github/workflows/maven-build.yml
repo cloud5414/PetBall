@@ -1,0 +1,39 @@
+name: PetBall Maven Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - Update_26.3
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build and run tests
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+      - name: Upload JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PetBall-5.5.0
+          path: target/PetBall-5.5.0.jar
+          if-no-files-found: warn
